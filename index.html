@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Nama situs diatur di js/data.js (SITE_NAME); title dan og:title di sini untuk mesin pencari. -->
+  <title>Museum Bunga</title>
+  <meta name="description" content="Galeri 3D buket bunga rajut di lorong malam bulan purnama. Berjalanlah pelan, lalu dekati buket yang kamu suka.">
+  <meta name="theme-color" content="#1C416E">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Museum Bunga">
+  <meta property="og:description" content="Galeri 3D buket bunga rajut di lorong malam bulan purnama.">
+  <meta property="og:image" content="assets/preview.jpg">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Forum&family=Newsreader:ital,wght@0,400;0,500;1,400&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+  </script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body class="loading">
+  <header class="nav">
+    <div class="brand">
+      <button class="logo" data-go="gallery" data-site-name></button>
+      <a class="archive" href="arsip.html">Ruang Arsip →</a>
+    </div>
+    <nav aria-label="Utama">
+      <button data-go="gallery">Galeri</button>
+      <button data-go="list">Koleksi</button>
+    </nav>
+  </header>
+
+  <main id="gallery" tabindex="0" role="application"
+    aria-label="Galeri 3D. Tombol panah untuk berjalan, Enter untuk mendekati dan membuka buket, Escape untuk mundur. Semua buket juga ada di halaman Koleksi.">
+    <div id="veil"></div>
+  </main>
+  <p id="status" class="sr-only" aria-live="polite"></p>
+
+  <div class="gui">
+    <div class="arrows">
+      <button data-walk="-1" aria-label="Buket sebelumnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+      <button data-walk="1" aria-label="Buket berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+    </div>
+    <p class="hint">
+      <span class="line"><span id="hint1"></span></span>
+      <span class="line"><span id="hint2"></span></span>
+    </p>
+    <div class="caption">
+      <p class="kicker line"><span>Kamu sedang berjalan di</span></p>
+      <div class="headline">
+        <h1 class="line"><span data-site-name></span></h1>
+        <p class="enter line"><span><button data-go="list">Lihat koleksi →</button></span></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toggle" role="group" aria-label="Tampilan">
+    <button data-go="gallery">Galeri</button>
+    <button data-go="list">Daftar</button>
+  </div>
+
+  <div class="pill" aria-hidden="true">Buka buket</div>
+
+  <section id="list" class="cover" aria-labelledby="list-title">
+    <h2 id="list-title" class="display" tabindex="-1">Semua buket</h2>
+    <div class="cards"></div>
+  </section>
+
+  <section id="page" class="cover" aria-labelledby="page-title">
+    <div class="wrap">
+      <div class="left">
+        <div class="frame"><img id="page-image" alt=""></div>
+        <p class="meta details"><span id="page-no"></span><span id="page-credit"></span></p>
+      </div>
+      <div class="right details">
+        <h2 id="page-title" class="display" tabindex="-1"></h2>
+        <p id="page-flowers" class="flowers"></p>
+        <p id="page-description" class="description"></p>
+        <p class="colors"><span>Warna</span> <span id="page-colors"></span></p>
+        <button class="primary" data-go="gallery">Kembali ke galeri</button>
+        <div class="accordion">
+          <h3><button aria-expanded="false" aria-controls="acc-1">Isi Buket</button></h3>
+          <div id="acc-1" class="body"><div><ul id="page-contents"></ul></div></div>
+          <h3><button aria-expanded="false" aria-controls="acc-2">Cara Merawat</button></h3>
+          <div id="acc-2" class="body"><div><p>Bersihkan debu dengan kuas lembut atau pengering rambut bersuhu dingin. Bila kotor, tepuk pelan dengan kain lembap, lalu angin-anginkan. Jauhkan dari sinar matahari langsung supaya warna benang tidak cepat pudar.</p></div></div>
+          <h3><button aria-expanded="false" aria-controls="acc-3">Tentang Proyek Ini</button></h3>
+          <div id="acc-3" class="body"><div><p>Galeri ini adalah proyek latihan membuat ruang 3D di web. Buket di dalamnya tidak dijual, dan nama serta ceritanya ditulis khusus untuk galeri ini.</p></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="band details">
+      <h2 class="display">Koleksi lainnya</h2>
+      <div class="cards"></div>
+    </div>
+  </section>
+  <noscript><p class="noscript">Galeri ini membutuhkan JavaScript.</p></noscript>
+</body>
+</html>

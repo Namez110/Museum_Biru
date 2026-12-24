@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Nama situs diatur di js/data.js (SITE_NAME); title di sini untuk mesin pencari. -->
+  <title>Ruang Arsip · Museum Bunga</title>
+  <meta name="description" content="Rak penyimpanan Museum Bunga: tarik satu bingkai, dan buket rajutnya berputar menghadapmu.">
+  <meta name="theme-color" content="#F5FAFE">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Forum&family=Newsreader:ital,wght@0,400;0,500;1,400&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/arsip.css">
+  <script type="module" src="js/arsip.js"></script>
+</head>
+<body>
+  <div id="room">
+    <header class="top">
+      <a class="lbl box" href="index.html">← Galeri</a>
+      <h1 class="logo"><span data-site-name>Museum Bunga</span><small>Ruang Arsip</small></h1>
+      <p class="lbl count"></p>
+    </header>
+
+    <nav class="tabs" aria-label="Warna bunga"><div class="row"><span class="indicator"></span></div></nav>
+
+    <section class="shelf" tabindex="0" aria-label="Rak koleksi. Panah kiri dan kanan untuk memilih, Enter untuk membuka.">
+      <div class="stage" aria-hidden="true"></div>
+    </section>
+
+    <button class="ring" aria-label="Buka buket"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></button>
+
+    <div class="caption" aria-live="polite">
+      <p class="mask title"></p>
+      <p class="mask lbl sub"></p>
+      <p class="mask inv"></p>
+    </div>
+
+    <button class="arrow prev" aria-label="Buket sebelumnya"><svg viewBox="0 0 18 10" aria-hidden="true"><path d="M5 1 1 5l4 4M1 5h16"/></svg></button>
+    <button class="arrow next" aria-label="Buket berikutnya"><svg viewBox="0 0 18 10" aria-hidden="true"><path d="m13 1 4 4-4 4M17 5H1"/></svg></button>
+
+    <footer class="foot">
+      <p class="lbl">© <span data-site-name>Museum Bunga</span></p>
+      <a class="lbl" href="CREDITS.md">Kredit foto</a>
+    </footer>
+  </div>
+
+  <div class="grain" aria-hidden="true"></div>
+
+  <div class="detail" role="dialog" aria-modal="true" aria-labelledby="d-title">
+    <button class="lbl box close">Tutup</button>
+    <p class="logo" aria-hidden="true"><span data-site-name>Museum Bunga</span><small>Ruang Arsip</small></p>
+    <div class="text">
+      <p class="mask"><span class="lbl" id="d-sub"></span></p>
+      <h2 class="mask"><span id="d-title"></span></h2>
+      <p class="mask"><span class="lbl" id="d-meta"></span></p>
+      <p class="mask"><span id="d-description"></span></p>
+      <p class="mask" id="d-credit-line"><span id="d-credit"></span></p>
+      <p class="mask"><span><a class="lbl view" id="d-link">Lihat buket</a></span></p>
+    </div>
+    <div class="poster">
+      <svg viewBox="0 0 900 1200" role="img" aria-labelledby="d-alt">
+        <title id="d-alt"></title>
+        <defs>
+          <filter id="ink" filterUnits="userSpaceOnUse" x="-100" y="-100" width="1100" height="1400">
+            <feTurbulence type="fractalNoise" baseFrequency=".007" numOctaves="2" seed="7" result="n"/>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="190" xChannelSelector="R" yChannelSelector="G"/>
+          </filter>
+          <mask id="ink-mask" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1100" height="1400">
+            <g id="blobs" fill="#fff" filter="url(#ink)"></g>
+          </mask>
+        </defs>
+        <g id="d-art">
+          <image id="d-image" width="900" height="1200" preserveAspectRatio="xMidYMid slice"/>
+          <rect x="7" y="7" width="886" height="1186" fill="none" stroke="#83AED9" stroke-width="14"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <div class="cursor" aria-hidden="true"><i class="c-ring"></i><i class="c-dot"></i><b>Buka</b></div>
+  <noscript><p class="noscript">Ruang Arsip membutuhkan JavaScript.</p></noscript>
+</body>
+</html>

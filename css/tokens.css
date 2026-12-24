@@ -1,0 +1,8 @@
+/* Dipakai bersama oleh galeri dan Ruang Arsip. */
+:root {
+  --b1: #F5FAFE; --b2: #E1E9F6; --b3: #B9CDE6; --b4: #83AED9;
+  --b5: #598DC6; --b6: #326AA5; --b7: #2A558A; --b8: #1C416E;
+  --serif: "Newsreader", Georgia, serif;
+  --mono: "DM Mono", ui-monospace, monospace;
+  --display: "Forum", Georgia, serif;
+}

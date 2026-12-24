@@ -1,0 +1,12 @@
+{
+  "name": "museum-bunga",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "images": "node scripts/prepare-images.mjs",
+    "check": "node scripts/check.mjs"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6"
+  }
+}
