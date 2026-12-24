@@ -165,7 +165,7 @@ Seluruh teks berbahasa Indonesia.
 | Petunjuk | Scroll atau geser untuk berjalan / Klik buket untuk mendekat |
 | Petunjuk saat fokus | Klik buket untuk membuka / Esc untuk mundur (layar sentuh: Geser untuk mundur) |
 | Pill | BUKA BUKET |
-| Toggle | GALERI / DAFTAR |
+| Toggle | GALERI / KOLEKSI |
 
 **Halaman buket**
 - Nama, isi, cerita, warna, dan tombol **Kembali ke galeri**.

@@ -1,0 +1,10 @@
+# Hanya untuk pengerjaan, tidak perlu ikut online.
+foto-bouqet/
+scripts/
+node_modules/
+package.json
+package-lock.json
+PLAN.md
+PLAN-ARSIP.md
+template-lanterns.md
+template-vasari.md
