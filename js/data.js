@@ -130,7 +130,7 @@ export const BOUQUETS = [
 
 // Ruang Arsip: urutan rak (id buket). Buket dengan tone sama harus bersebelahan.
 export const TONES = { putih: 'Putih', biru: 'Biru & Ungu', 'merah-muda': 'Merah Muda', hangat: 'Hangat' };
-export const ARCHIVE_ORDER = [1, 6, 11, 0, 2, 9, 3, 8, 7, 10, 4, 5];
+export const ARCHIVE_ORDER = [1, 6, 11, 2, 0, 9, 3, 8, 7, 10, 4, 5];
 
 export const OUTER_COUNT = 36;
 export const INNER_COUNT = 24;

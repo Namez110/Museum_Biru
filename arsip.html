@@ -26,11 +26,18 @@
 <body>
   <div id="room">
     <header class="top">
-      <a class="lbl box" href="index.html">← Galeri</a>
+      <a class="lbl box back" href="index.html">← Galeri</a>
       <h1 class="logo"><span data-site-name>Museum Bunga</span><small>Ruang Arsip</small></h1>
       <p class="lbl count"></p>
     </header>
 
+    <!-- Lemari buku: satu petak per kategori, diisi oleh arsip.js. -->
+    <nav class="bookcase" aria-label="Kategori koleksi">
+      <p class="lbl">Pilih kategori untuk membuka raknya</p>
+      <div class="case"></div>
+    </nav>
+
+    <div class="rack">
     <nav class="tabs" aria-label="Warna bunga"><div class="row"><span class="indicator"></span></div></nav>
 
     <section class="shelf" tabindex="0" aria-label="Rak koleksi. Panah kiri dan kanan untuk memilih, Enter untuk membuka.">
@@ -48,12 +55,25 @@
     <button class="arrow prev" aria-label="Buket sebelumnya"><svg viewBox="0 0 18 10" aria-hidden="true"><path d="M5 1 1 5l4 4M1 5h16"/></svg></button>
     <button class="arrow next" aria-label="Buket berikutnya"><svg viewBox="0 0 18 10" aria-hidden="true"><path d="m13 1 4 4-4 4M17 5H1"/></svg></button>
 
+    </div>
+
     <footer class="foot">
       <p class="lbl">© <span data-site-name>Museum Bunga</span></p>
       <a class="lbl" href="CREDITS.md">Kredit foto</a>
     </footer>
   </div>
 
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="vase" viewBox="0 0 100 200">
+      <path d="M50 130C48 90 30 80 28 58M50 130C50 90 52 60 52 34M50 130C52 100 70 92 74 74" fill="none" stroke="#598DC6" stroke-width="4"/>
+      <path d="M46 108c-16 2-22-8-24-16 14-2 22 6 24 16Zm8-6c14 0 20-8 22-14-12-2-20 4-22 14Z" fill="#326AA5"/>
+      <g id="bloom"><g fill="#83AED9"><ellipse cx="52" cy="19" rx="8" ry="11"/><ellipse cx="52" cy="19" rx="8" ry="11" transform="rotate(72 52 32)"/><ellipse cx="52" cy="19" rx="8" ry="11" transform="rotate(144 52 32)"/><ellipse cx="52" cy="19" rx="8" ry="11" transform="rotate(216 52 32)"/><ellipse cx="52" cy="19" rx="8" ry="11" transform="rotate(288 52 32)"/></g><circle cx="52" cy="32" r="6" fill="#F5FAFE"/></g>
+      <use href="#bloom" transform="translate(-14 32) scale(.82)"/>
+      <use href="#bloom" transform="translate(34 50) scale(.78)"/>
+      <path d="M24 126h52l-7 66q-1 8-8 8H39q-7 0-8-8Z" fill="#2A558A"/>
+      <path d="M28 146h44l-1 10H29Z" fill="#83AED9"/>
+    </symbol>
+  </svg>
   <div class="grain" aria-hidden="true"></div>
 
   <div class="detail" role="dialog" aria-modal="true" aria-labelledby="d-title">

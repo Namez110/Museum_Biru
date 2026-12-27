@@ -5,7 +5,6 @@ const REDUCED = matchMedia('(prefers-reduced-motion: reduce)');
 const N = ARCHIVE_ORDER.length;
 const COPIES = 5;
 const COUNT = N * COPIES;
-const START = ARCHIVE_ORDER.indexOf(0) + N * 2; // Bulan Pertama, di salinan tengah
 const TILT = -3;
 const SLIDE = 'cubic-bezier(.2,.8,.2,1)';
 const SHEET = 'cubic-bezier(.76,0,.18,1)';
@@ -13,12 +12,13 @@ const SHEET = 'cubic-bezier(.76,0,.18,1)';
 const mod = (n, m) => ((n % m) + m) % m;
 const smooth = (x) => x * x * (3 - 2 * x);
 const follow = (k, dt) => (REDUCED.matches ? 1 : 1 - Math.exp(-k * dt));
-const bouquetAt = (index) => BOUQUETS[ARCHIVE_ORDER[mod(index, N)]];
+const TABS = { semua: 'Semua', ...TONES };
+const idsOf = (tone) => ARCHIVE_ORDER.filter((id) => tone === 'semua' || BOUQUETS[id].tone === tone);
+const middleOf = (ids) => (ids.length - 1) >> 1; // buket yang terbuka pertama, supaya kiri dan kanannya seimbang
 const subtitle = (b) => `${b.flowers} / ${b.latin}`;
 
 document.title = `Ruang Arsip · ${SITE_NAME}`;
 for (const el of document.querySelectorAll('[data-site-name]')) el.textContent = SITE_NAME;
-$('.count').textContent = `${N} koleksi`;
 
 const shelf = $('.shelf');
 const stage = $('.stage');
@@ -26,23 +26,33 @@ const ring = $('.ring');
 const cursor = $('.cursor');
 const detail = $('.detail');
 const room = $('#room');
+const bookcase = $('.bookcase');
+const rack = $('.rack');
 
 /* ---------- Rak ---------- */
 
-const tapes = Array.from({ length: COUNT }, (_, v) => {
-  const b = bouquetAt(v);
-  const el = document.createElement('div');
-  el.className = 'tape';
-  el.innerHTML = '<div class="sp"><img alt=""><div><b></b><i></i></div></div><div class="cv"><img alt=""></div><div class="bk"></div><div class="fr"></div>';
-  const [sp, cv] = el.children;
+/** Sisi label dan muka satu bingkai, dipakai di rak dan di lemari. */
+function faces(b) {
+  const box = document.createElement('div');
+  box.innerHTML = '<div class="sp"><img alt=""><div><b></b><i></i></div></div><div class="cv"><img alt=""></div>';
+  const [sp, cv] = box.children;
   sp.firstChild.src = b.thumb;
   cv.firstChild.src = b.image;
   sp.querySelector('b').textContent = b.name;
   sp.querySelector('i').textContent = b.inv;
+  for (const img of box.querySelectorAll('img')) img.draggable = false;
+  return [sp, cv];
+}
+
+const tapes = Array.from({ length: COUNT }, (_, v) => {
+  const [sp, cv] = faces(BOUQUETS[ARCHIVE_ORDER[v % N]]);
+  const el = document.createElement('div');
+  el.className = 'tape';
+  el.innerHTML = '<div class="bk"></div><div class="fr"></div>';
+  el.prepend(sp, cv);
   stage.append(el);
   return { v, el, sp, cv, lift: 0 };
 });
-for (const img of stage.querySelectorAll('img')) img.draggable = false;
 const tapeOf = (node) => tapes.find((t) => t.el === node?.closest?.('.tape'));
 
 let H, W, ws, d, gap, centerY;
@@ -60,8 +70,12 @@ function measure() {
 
 /* ---------- Keadaan ---------- */
 
-let s = START; // posisi rak sekarang, dalam satuan bingkai
-let T = START; // tujuan
+// "Semua" adalah rak tanpa ujung (60 bingkai); satu kategori hanya berisi buketnya sendiri, masing-masing sekali.
+let tone = 'semua';
+let ids = ARCHIVE_ORDER;
+const endless = () => tone === 'semua';
+let s = 0; // posisi rak sekarang, dalam satuan bingkai
+let T = 0; // tujuan
 let active = null;
 let drag = null;
 let hovered = null; // elemen di bawah mouse; null saat memakai sentuhan
@@ -69,19 +83,25 @@ const mouse = { x: innerWidth / 2, y: innerHeight / 2, cx: innerWidth / 2, cy: i
 let tiltX = 0;
 let tiltY = 0;
 let isOpen = false;
+let inRack = false; // false: lemari kategori, true: rak
 
-const relative = (v) => mod(v - s + COUNT / 2, COUNT) - COUNT / 2;
+const relative = (t) => (endless() ? mod(t.v - s + COUNT / 2, COUNT) - COUNT / 2 : t.slot - s);
+const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
+/** Tujuan dari scroll atau drag. Kategori punya ujung, dengan sedikit kelonggaran saat ditarik. */
+const aim = (x) => { T = endless() ? x : clamp(x, -0.4, ids.length - 0.6); };
+const slotAt = (x) => (endless() ? mod(Math.round(x), COUNT) : clamp(Math.round(x), 0, ids.length - 1));
+const bouquetAt = (x) => BOUQUETS[ids[slotAt(x) % ids.length]];
+const tapeAt = (x) => tapes.find((t) => t.slot === slotAt(x));
 // Langkah halus: bingkai yang terbuka mendorong tetangganya tanpa lompatan.
 const push = (r) => (Math.abs(r) < 1 ? (r + Math.sin(Math.PI * r) / Math.PI) / 2 : Math.sign(r) / 2);
 const place = (r) => r * (ws + gap) + (d - ws + 2.4 * gap) * push(r);
 
 function drawShelf(dt) {
   const lifted = tapeOf(hovered);
-  if (document.body.classList.contains('covered')) return;
   for (const t of tapes) {
-    const r = relative(t.v);
+    const r = relative(t);
     const x = place(r);
-    const visible = Math.abs(x) <= W / 2 + 1.5 * d;
+    const visible = t.slot >= 0 && Math.abs(x) <= W / 2 + 1.5 * d;
     if (visible !== t.visible) {
       t.visible = visible;
       t.el.style.visibility = visible ? '' : 'hidden';
@@ -99,22 +119,31 @@ function drawShelf(dt) {
 
 /* ---------- Tab dan keterangan ---------- */
 
-const tabs = [['', 'Semua'], ...Object.entries(TONES)].map(([tone, label]) => {
+/** Isi rak dengan satu kategori. slide: bingkai baru meluncur masuk dari samping. */
+function fillShelf(next, slide) {
+  const order = Object.keys(TABS);
+  const dir = order.indexOf(next) < order.indexOf(tone) ? -1 : 1;
+  tone = next;
+  ids = idsOf(tone);
+  for (const t of tapes) t.slot = endless() ? t.v : t.v < N ? ids.indexOf(ARCHIVE_ORDER[t.v]) : -1;
+  T = middleOf(ids) + (endless() ? N * 2 : 0);
+  s = slide ? T - (dir * W) / 2 / (ws + gap) : T;
+  $('.count').textContent = `${ids.length} koleksi`;
+  moveIndicator();
+}
+
+const tabs = Object.entries(TABS).map(([key, label]) => {
   const el = document.createElement('button');
   el.className = 'lbl';
   el.textContent = label;
-  el.addEventListener('click', () => {
-    const first = tone ? ARCHIVE_ORDER.findIndex((id) => BOUQUETS[id].tone === tone) : 0;
-    const now = Math.round(T);
-    T = now + mod(first - now + N / 2, N) - N / 2; // lewat jalan terpendek
-  });
+  el.addEventListener('click', () => { location.hash = key; });
   $('.row').append(el);
-  return { tone, el };
+  return { key, el };
 });
 
 function moveIndicator() {
-  for (const { tone, el } of tabs) {
-    const on = tone === active.tone;
+  for (const { key, el } of tabs) {
+    const on = key === tone;
     el.classList.toggle('on', on);
     el.setAttribute('aria-pressed', on);
     if (!on) continue;
@@ -143,7 +172,6 @@ function setActive(b, dir) {
   swapText($('.title'), b.name, dir);
   swapText($('.sub'), subtitle(b), dir);
   swapText($('.inv'), b.inv, dir);
-  moveIndicator();
 }
 
 /* ---------- Detail ---------- */
@@ -203,7 +231,7 @@ function fillDetail(b) {
 
 /** Bentuk lembar saat masih seukuran muka bingkai yang terbuka. */
 function sheetAtFrame() {
-  const r = tapes[mod(Math.round(T), COUNT)].cv.getBoundingClientRect();
+  const r = tapeAt(T).cv.getBoundingClientRect();
   detail.style.transformOrigin = `${r.left + r.width / 2}px ${r.top + r.height / 2}px`;
   return {
     clipPath: `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px round 3px)`,
@@ -214,7 +242,7 @@ const SHEET_FULL = { clipPath: 'inset(0px 0px 0px 0px round 0px)', transform: 'r
 let sheet = null;
 
 function openDetail() {
-  if (isOpen || sheet) return;
+  if (isOpen || sheet || !inRack) return;
   T = Math.round(T);
   s = T;
   drawShelf(0);
@@ -231,7 +259,6 @@ function openDetail() {
   opening.finished.then(() => {
     opening.cancel();
     if (sheet === opening) sheet = null;
-    if (isOpen) document.body.classList.add('covered'); // rak tidak perlu digambar di balik lembar
   }, () => {});
   [...detail.querySelectorAll('.text .mask:not([hidden]) > span')].forEach((el, i) =>
     el.animate([{ transform: 'translateY(110%)' }, { transform: 'none' }],
@@ -242,7 +269,6 @@ function openDetail() {
 function closeDetail() {
   if (!isOpen) return;
   isOpen = false;
-  document.body.classList.remove('covered');
   // Bila ditutup saat masih membuka, lanjut dari bentuk terakhir.
   const now = getComputedStyle(detail);
   const from = sheet ? { clipPath: now.clipPath, transform: now.transform } : SHEET_FULL;
@@ -259,19 +285,79 @@ function closeDetail() {
   });
 }
 
+/* ---------- Lemari kategori ---------- */
+
+const bays = Object.fromEntries(Object.entries(TONES).map(([key, label]) => {
+  const items = idsOf(key).map((id) => BOUQUETS[id]);
+  const el = Object.assign(document.createElement('a'), { className: 'bay', href: `#${key}`, draggable: false });
+  el.innerHTML = '<span class="row-books" aria-hidden="true"></span><span class="board"><b></b><span class="lbl"></span></span>';
+  el.firstChild.append(...items.map((b) => faces(b)[0]), faces(items[middleOf(items)])[1]);
+  el.firstChild.insertAdjacentHTML('beforeend', '<svg><use href="#vase"/></svg>');
+  el.querySelector('.board b').textContent = label;
+  el.querySelector('.board .lbl').textContent = `${items.length} koleksi`;
+  $('.case').append(el);
+  return [key, el];
+}));
+
+let reveal = null;
+const insetOf = (el) => {
+  const r = el.getBoundingClientRect();
+  return `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px)`;
+};
+
+/** Tampilan mengikuti hash (#biru, #hangat, #semua, ...), jadi tombol kembali browser ikut bekerja. */
+function route(animated) {
+  const key = location.hash.slice(1);
+  const toRack = Object.hasOwn(TABS, key);
+  if (isOpen) closeDetail();
+  if (toRack && inRack) return fillShelf(key, true);
+  if (toRack === inRack) return;
+  inRack = toRack;
+  if (toRack) {
+    fillShelf(key, false);
+    document.body.classList.add('in-rack');
+    drawShelf(0);
+  } else {
+    $('.count').textContent = `${N} koleksi`;
+  }
+  bookcase.inert = toRack;
+  rack.inert = !toRack;
+  $('.back').textContent = toRack ? '← Kategori' : '← Galeri';
+  $('.back').href = toRack ? '#' : 'index.html';
+
+  const bay = bays[bouquetAt(T).tone];
+  const settle = () => { if (!inRack) document.body.classList.remove('in-rack'); };
+  reveal?.cancel();
+  reveal = null;
+  if (!animated) return settle();
+  bay.scrollIntoView({ block: 'nearest' });
+  (toRack ? shelf : bay).focus({ preventScroll: true });
+  if (REDUCED.matches) return settle();
+  const shapes = [{ clipPath: insetOf(bay) }, { clipPath: 'inset(0px 0px 0px 0px)' }];
+  const run = rack.animate(toRack ? shapes : shapes.reverse(), { duration: 800, easing: SHEET, fill: 'both' });
+  reveal = run;
+  run.finished.then(() => {
+    settle();
+    run.cancel();
+    reveal = null;
+  }, () => {});
+}
+addEventListener('hashchange', () => route(true));
+
 /* ---------- Masukan ---------- */
 
-const step = (dir) => { T = Math.round(T) + dir; };
+const step = (dir) => { T = endless() ? Math.round(T) + dir : mod(Math.round(T) + dir, ids.length); };
 $('.prev').addEventListener('click', () => step(-1));
 $('.next').addEventListener('click', () => step(1));
 ring.addEventListener('click', openDetail);
 $('.close').addEventListener('click', closeDetail);
 
 addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') return closeDetail();
-  if (isOpen || sheet || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Escape' && isOpen) return closeDetail();
+  if (!inRack || isOpen || sheet || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === 'ArrowLeft') step(-1);
   else if (e.key === 'ArrowRight') step(1);
+  else if (e.key === 'Escape') location.hash = '';
   else if (e.key === 'Enter' && !e.repeat && (e.target === document.body || e.target === shelf)) openDetail();
   else return;
   e.preventDefault();
@@ -279,9 +365,9 @@ addEventListener('keydown', (e) => {
 
 let wheelTimer;
 addEventListener('wheel', (e) => {
-  if (isOpen || sheet || e.ctrlKey) return;
+  if (!inRack || isOpen || sheet || e.ctrlKey) return;
   const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-  T += ((e.deltaMode === 1 ? delta * 33 : delta) / (ws + gap)) * 0.5;
+  aim(T + ((e.deltaMode === 1 ? delta * 33 : delta) / (ws + gap)) * 0.5);
   clearTimeout(wheelTimer);
   wheelTimer = setTimeout(() => { T = Math.round(T); }, 160);
 }, { passive: true });
@@ -300,7 +386,7 @@ shelf.addEventListener('pointermove', (e) => {
     dragged = true;
     shelf.setPointerCapture(e.pointerId);
   }
-  if (dragged) T = drag.from - dx / (ws + gap);
+  if (dragged) aim(drag.from - dx / (ws + gap));
 });
 const endDrag = (e) => {
   if (!drag || !e.isPrimary) return;
@@ -312,7 +398,7 @@ addEventListener('pointercancel', endDrag);
 shelf.addEventListener('click', (e) => {
   const t = tapeOf(e.target);
   if (dragged || !t) return;
-  const r = relative(t.v);
+  const r = relative(t);
   if (Math.abs(r) < 0.5) openDetail();
   else T = Math.round(s + r);
 });
@@ -336,8 +422,8 @@ function drawCursor(dt) {
   mouse.cy += (mouse.y - mouse.cy) * follow(16, dt);
   cursor.style.transform = `translate3d(${mouse.cx}px, ${mouse.cy}px, 0)`;
   const t = isOpen ? null : tapeOf(hovered);
-  const front = t && Math.abs(relative(t.v)) < 0.5;
-  cursor.classList.toggle('open', Boolean(front && hovered.closest('.cv')));
+  const front = t && Math.abs(relative(t)) < 0.5;
+  cursor.classList.toggle('open', Boolean((front && hovered.closest('.cv')) || (!inRack && hovered?.closest?.('.bay'))));
   cursor.classList.toggle('spine', Boolean(t && !front));
   cursor.classList.toggle('btn', Boolean(hovered?.closest?.('button, a')));
 }
@@ -365,16 +451,21 @@ function frame(now) {
   last = now;
   s += (T - s) * follow(dragged && drag ? 18 : 5.2, dt);
   if (Math.abs(T - s) < 1e-4) s = T;
-  const b = bouquetAt(Math.round(s));
+  const b = bouquetAt(s);
   if (b !== active) setActive(b, Math.sign(T - s) || 1);
-  drawTilt(dt);
-  drawShelf(dt);
-  drawRing();
+  if (document.body.classList.contains('in-rack')) {
+    drawTilt(dt);
+    drawShelf(dt);
+    drawRing();
+  }
   drawCursor(dt);
 }
 
 measure();
 addEventListener('resize', () => { measure(); moveIndicator(); });
-setActive(bouquetAt(START), 1);
+fillShelf('semua', false);
+setActive(bouquetAt(T), 1);
+rack.inert = true;
+route(false);
 document.fonts.ready.then(moveIndicator); // lebar tab berubah setelah font dimuat
 requestAnimationFrame(frame);

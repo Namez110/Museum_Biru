@@ -3,6 +3,7 @@
 Halaman kedua untuk situs Museum Bunga (dulu Bulan Biru). Dokumen ini lanjutan `PLAN.md`.
 
 > **Status 24 Desember 2026:** Fase A0 sampai A5 selesai. Yang berbeda dari rencana awal:
+> - **27 Desember:** halaman dibuka dengan **lemari buku** berisi empat petak kategori. Petak yang dipencet membuka rak 3D yang **hanya berisi buket kategori itu**, masing-masing sekali dan dengan ujung, dimulai dari buket di tengah. Tab SEMUA menampilkan rak lengkap tanpa ujung. Alamatnya `arsip.html#putih`, `#biru`, `#merah-muda`, `#hangat`, dan `#semua`; tanpa hash yang tampil lemari. Tombol kiri atas menjadi KATEGORI saat rak terbuka, dan Esc juga kembali ke lemari.
 > - Nama situs menjadi Museum Bunga, jadi nomor inventaris memakai `MB-001` dan baris kedua logo berbunyi RUANG ARSIP.
 > - Tautan Ruang Arsip berada di bawah nama situs di kiri atas galeri.
 > - Nama latin, `tone`, dan urutan rak mengikuti foto rajut yang dipakai (tabel di bagian 3).
@@ -55,8 +56,8 @@ Tambahkan `latin`, `inv`, dan `tone` ke tiap buket di `data.js`. Buat juga `ARCH
 | 0 | 02 | Surat Pagi | Lilium, Tulipa | MB-002 | putih |
 | 1 | 07 | Kabut Tipis | Rosa, Gossypium | MB-007 | putih |
 | 2 | 12 | Hari Cerah | Tulipa, Bellis perennis | MB-012 | putih |
-| 3 | 01 | Bulan Pertama | Lilium | MB-001 | biru |
-| 4 | 03 | Langkah Pelan | Lavandula, Lilium, Rosa | MB-003 | biru |
+| 3 | 03 | Langkah Pelan | Lavandula, Lilium, Rosa | MB-003 | biru |
+| 4 | 01 | Bulan Pertama | Lilium | MB-001 | biru |
 | 5 | 10 | Jalan Pulang | Flora campuran | MB-010 | biru |
 | 6 | 04 | Musim Kembali | Flora campuran | MB-004 | merah-muda |
 | 7 | 09 | Rumah Nenek | Tulipa, Bellis perennis | MB-009 | merah-muda |
@@ -67,7 +68,7 @@ Tambahkan `latin`, `inv`, dan `tone` ke tiap buket di `data.js`. Buat juga `ARCH
 
 - Buket dengan `tone` sama harus bersebelahan di rak, supaya tab bekerja benar.
 - `tone` dan nama latin mengikuti **foto yang benar-benar dipakai**. Contoh: untuk Jalan Pulang, pilih bunga liar yang dominan biru atau ungu, atau pindahkan ke kelompok lain.
-- Halaman terbuka di **Bulan Pertama** (urutan 3).
+- Halaman terbuka di lemari kategori; rak terbuka di buket tengah kategori yang dipilih.
 
 ## 4. Warna
 
@@ -101,7 +102,7 @@ Kaset VHS berbentuk sekitar 1:1.95, sedangkan foto buket 3:4. Angka di bawah men
 | `translateZ` saat terbuka | `0.2 H` | **`0.37 H`** |
 | `rotateZ` saat terbuka | −4.5° | −3° |
 | Jumlah salinan rak | 3 (36 item) | **5 (60 item)** |
-| `s` awal | 17 | **27** |
+| `s` awal | 17 | buket tengah; SEMUA mulai dari 29 |
 
 **Kenapa berubah**
 - `translateZ`: muka bingkai lebih lebar, jadi sisi tetangga maju lebih jauh. Dengan 0.2 H, bingkai yang terbuka malah berada di belakang tetangganya.
@@ -120,7 +121,7 @@ Kaset VHS berbentuk sekitar 1:1.95, sedangkan foto buket 3:4. Angka di bawah men
 
 | Bagian | Isi |
 |---|---|
-| Kiri atas | tombol kotak **GALERI**, menuju `index.html` |
+| Kiri atas | di lemari: **GALERI**, menuju `index.html`. Di rak: **KATEGORI**, kembali ke lemari |
 | Tengah atas | logo `SITE_NAME` (Forum 22px), di bawahnya RUANG ARSIP (Newsreader 500, 11px, uppercase) |
 | Kanan atas | 12 KOLEKSI |
 | Tab | SEMUA, PUTIH, BIRU & UNGU, MERAH MUDA, HANGAT |
@@ -132,7 +133,7 @@ Kaset VHS berbentuk sekitar 1:1.95, sedangkan foto buket 3:4. Angka di bawah men
 - **Ukuran teks minimal 11px**, termasuk yang di template 9 sampai 10.5px. Area klik minimal 24px.
 - **Keterangan** mulai di `50% + H/2 + 38px` (template 30px), karena sudut bingkai turun sedikit lebih rendah.
 - **Tombol bulat** di kiri bawah bingkai memakai ikon panah serong, bukan ikon play.
-- Tab SEMUA kembali ke urutan 0. Tab yang menyala selalu kelompok buket yang sedang terbuka.
+- Tab yang menyala adalah isi rak yang sedang tampil, termasuk SEMUA.
 - Tambahkan menu **ARSIP** di navigasi galeri.
 
 ## 7. Halaman detail

@@ -23,6 +23,41 @@ a { color: inherit; text-decoration: none; }
 .logo { display: flex; flex-direction: column; align-items: center; gap: 5px; color: var(--cobalt); font: 400 22px/1 var(--display); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
 .logo small { font: 500 11px/1 var(--serif); letter-spacing: .3em; padding-left: .3em; }
 
+/* Lemari buku. --H, --ws, dan --d mengatur ulang ukuran .sp dan .cv dari rak. */
+.bookcase { position: fixed; inset: 84px 0 56px; overflow: hidden auto; display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 4px 32px 26px; }
+.bookcase > * { flex: none; }
+.bookcase > :first-child { margin-top: auto; color: var(--muted); }
+.bookcase > :last-child { margin-bottom: auto; }
+.case {
+  --H: clamp(120px, min((100vh - 390px) / 2, 17vw), 300px); --ws: calc(var(--H) * .16); --d: calc(var(--H) * .77);
+  width: 100%; max-width: calc(var(--H) * 4.6 + 90px); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 14px;
+  background: var(--b6); border: 6px solid; border-color: var(--b4) var(--b6) var(--b7) var(--b5); box-shadow: 0 12px 18px -10px #1C416E99;
+}
+.bay { display: flex; flex-direction: column; }
+.bay:focus-visible { outline-color: var(--b1); outline-offset: 2px; }
+.row-books {
+  display: flex; align-items: flex-end; gap: calc(var(--H) * .025); padding: calc(var(--H) * .14) calc(var(--H) * .09) 0;
+  background: linear-gradient(var(--b3), var(--b2) 45%); box-shadow: inset 0 14px 18px -10px #1C416E8C, inset 10px 0 14px -10px #1C416E66, inset -10px 0 14px -10px #1C416E66;
+}
+.bay:nth-child(even) .row-books { flex-direction: row-reverse; }
+.bay .sp, .bay .cv { position: relative; left: 0; transform: none; height: var(--H); flex: none; transition: transform .5s var(--ease); }
+.bay .sp b { font-size: max(11px, var(--H) * .06); }
+.bay .sp i { display: none; }
+.bay .sp div { justify-content: center; }
+.bay .cv { margin: 0 calc(var(--H) * .06); box-shadow: 0 6px 12px -4px #1C416E99; }
+.bay svg { width: calc(var(--H) * .36); height: calc(var(--H) * .72); flex: 0 1 auto; min-width: 0; margin-inline: auto; }
+.bay:hover .sp, .bay:focus-visible .sp { transform: translateY(-3%); }
+.bay:hover .sp:nth-child(2), .bay:focus-visible .sp:nth-child(2) { transform: translateY(-7%); }
+.bay:hover .cv, .bay:focus-visible .cv { transform: translateY(-3%) rotate(-2deg); }
+/* Papan rak sekaligus papan nama kategori */
+.board { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 3px 16px 0; background: var(--b7); border-top: 4px solid var(--b4); color: var(--b1); transition: background-color .3s; }
+.board b { font: 400 22px/1.1 var(--display); }
+.bay:hover .board { background: var(--b8); }
+
+/* Tampilan rak menutupi lemari saat kategori dibuka. */
+.rack { position: fixed; inset: 0; z-index: 5; background: var(--paper); clip-path: inset(50%); }
+.in-rack .rack { clip-path: none; }
+
 /* Tab warna */
 .tabs { position: fixed; z-index: 10; left: 0; right: 0; top: calc(50% - var(--H) / 2 - 88px); overflow-x: auto; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
@@ -72,7 +107,7 @@ a { color: inherit; text-decoration: none; }
 .prev { left: 20px; }
 .next { right: 20px; }
 
-.foot { position: fixed; left: 32px; right: 32px; bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+.foot { position: fixed; z-index: 10; left: 32px; right: 32px; bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
 .foot a { display: inline-flex; align-items: center; min-height: 24px; }
 .foot a:hover { text-decoration: underline; text-underline-offset: .35em; }
 
@@ -82,9 +117,9 @@ a { color: inherit; text-decoration: none; }
 }
 
 /* Detail */
-.detail { position: fixed; inset: 0; z-index: 60; background: var(--sheet); visibility: hidden; display: grid; grid-template-columns: 1fr 1fr; gap: 4vw; padding: 110px 6vw 56px 7vw; }
-.detail.shown { visibility: visible; }
-.covered #room, .covered .stage, .covered .tape, .covered .grain { visibility: hidden !important; }
+.detail { position: fixed; inset: 0; z-index: 60; background: var(--sheet); display: grid; grid-template-columns: 1fr 1fr; gap: 4vw; padding: 110px 6vw 56px 7vw; }
+/* Bukan visibility: Chrome bisa tertinggal memperbarui pewarisannya saat animasi teks dibatalkan. */
+.detail:not(.shown) { display: none; }
 .close { position: absolute; left: 32px; top: 29px; }
 .detail .logo { position: absolute; left: 0; right: 0; top: 0; height: 84px; justify-content: center; pointer-events: none; }
 .text { align-self: center; max-width: 520px; display: flex; flex-direction: column; gap: 18px; user-select: text; -webkit-user-select: text; }
@@ -123,6 +158,8 @@ a { color: inherit; text-decoration: none; }
   .top .logo { align-items: flex-end; }
   .count { display: none; }
   .logo { font-size: 18px; }
+  .bookcase { inset: 64px 0 48px; padding: 8px 16px 16px; }
+  .case { --H: clamp(116px, 36vw, 200px); grid-template-columns: minmax(0, 1fr); max-width: 460px; gap: 10px; padding: 10px; }
   .tabs { top: calc(50% - var(--H) / 2 - 74px); }
   .tabs button { padding: 3px 9px 0; }
   .sp i { display: none; }
@@ -145,6 +182,7 @@ a { color: inherit; text-decoration: none; }
 @media (max-height: 500px) {
   :root { --H: 38vh; }
   .top { height: 56px; }
+  .bookcase { inset: 56px 0 0; }
   .tabs { top: calc(50% - var(--H) / 2 - 48px); }
   .sp i, .foot { display: none; }
   .sp div { justify-content: center; }
